@@ -5,9 +5,11 @@
 
 WPF (.NET 10) · 다크 테마 · Windows 10/11
 
+![QuickCapture 편집 화면: 사각형·선·모자이크·블러 도구와 시작 화면](docs/screenshot.png)
+
 ## 다운로드
 
-[**QuickCapture.msi 내려받기**](https://github.com/kei-soft/keisoft/raw/main/quickcapture/QuickCapture.msi)
+[**QuickCapture.msi 내려받기**](https://keisoft.kr/quickcapture/) · 소개 페이지: <https://keisoft.kr/quickcapture/>
 
 - 관리자 권한 불필요 (현재 사용자 전용, `%LocalAppData%\Programs\QuickCapture`에 설치)
 - .NET 런타임 포함 (self-contained)
