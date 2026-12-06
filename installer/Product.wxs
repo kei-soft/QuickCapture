@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  QuickCapture 설치 패키지 (WiX 6)
+  - 현재 사용자 전용 설치: 관리자 권한 불필요, %LocalAppData%\Programs\QuickCapture 에 설치
+    (settings.json 을 exe 옆에 저장하므로 쓰기 가능한 위치여야 함)
+  - 시작 메뉴 바로가기 생성, 같은 UpgradeCode 의 새 버전을 설치하면 기존 버전을 자동 교체
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="QuickCapture" Manufacturer="QuickCapture" Version="1.0.2"
+           UpgradeCode="9B3C2F0E-6A41-4D55-8C1B-3E7A52D0A9F1"
+           Scope="perUser" Language="1042" InstallerVersion="500">
+
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="이미 더 최신 버전의 QuickCapture 가 설치되어 있습니다." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <!-- 설정 > 앱 목록에 표시될 아이콘 -->
+    <Icon Id="app.ico" SourceFile="..\app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="app.ico" />
+
+    <!-- #region 설치 폴더: %LocalAppData%\Programs\QuickCapture -->
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsDir" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="QuickCapture" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <!-- #endregion -->
+
+    <!-- #region 구성 요소 -->
+    <Component Id="MainExe" Directory="INSTALLFOLDER" Guid="4E1D7B52-3C8A-4F69-A0D2-7B5E91C3F8A6">
+      <File Id="QuickCaptureExe" Source="..\dist\QuickCapture.exe" />
+      <!-- 사용자 프로필 설치는 레지스트리 값을 KeyPath 로 써야 함 -->
+      <RegistryValue Root="HKCU" Key="Software\QuickCapture" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+      <!-- 제거할 때: 프로그램이 만든 설정 파일, 자동 실행 등록, 설치 폴더 정리 -->
+      <RemoveFile Id="RmSettings" Name="settings.json" On="uninstall" />
+      <RemoveRegistryValue Root="HKCU" Key="Software\Microsoft\Windows\CurrentVersion\Run" Name="QuickCapture" />
+      <RemoveFolder Id="RmInstallDir" On="uninstall" />
+    </Component>
+
+    <Component Id="StartMenuLink" Directory="ProgramMenuFolder" Guid="*">
+      <Shortcut Id="StartMenuShortcut" Name="QuickCapture" Description="빠른 화면 캡처"
+                Target="[INSTALLFOLDER]QuickCapture.exe" WorkingDirectory="INSTALLFOLDER" Icon="app.ico" />
+      <RegistryValue Root="HKCU" Key="Software\QuickCapture" Name="StartMenuLink" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+    <!-- #endregion -->
+
+    <Feature Id="Main" Title="QuickCapture" Level="1">
+      <ComponentRef Id="MainExe" />
+      <ComponentRef Id="StartMenuLink" />
+    </Feature>
+
+    <!-- 설치(또는 업그레이드)가 끝나면 바로 실행. 제거할 때는 실행하지 않음 -->
+    <CustomAction Id="LaunchApp" FileRef="QuickCaptureExe" ExeCommand="" Return="asyncNoWait" />
+    <InstallExecuteSequence>
+      <Custom Action="LaunchApp" After="InstallFinalize" Condition="NOT REMOVE" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

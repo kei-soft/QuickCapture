@@ -1,0 +1,38 @@
+<Window x:Class="QuickCapture.FloatWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="QuickCapture" Icon="app.ico"
+        Width="46" Height="46" WindowStyle="None" ResizeMode="NoResize"
+        AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" WindowStartupLocation="Manual"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown">
+    <!-- 항상 위에 떠 있는 둥근 아이콘. 클릭=캡처, 드래그=이동, 우클릭=메뉴.
+         그림 파일을 줄여 쓰면 흐려지므로 벡터로 직접 그림 → 어떤 배율에서도 선명 -->
+    <Grid>
+        <Viewbox x:Name="Logo" Width="32" Height="32" Cursor="Hand" RenderTransformOrigin="0.5,0.5"
+                 ToolTip="클릭: 캡처  (PrtSc / Ctrl+Shift+X)"
+                 MouseEnter="Logo_MouseEnter" MouseLeave="Logo_MouseLeave">
+            <Viewbox.Effect>
+                <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.5"/>
+            </Viewbox.Effect>
+            <Viewbox.RenderTransform>
+                <ScaleTransform x:Name="Zoom" ScaleX="1" ScaleY="1"/>
+            </Viewbox.RenderTransform>
+
+            <!-- 48 x 48 도안: 파란-보라 그라데이션 둥근 사각형 + 뷰파인더 모서리 4개 + 가운데 점 -->
+            <Grid Width="48" Height="48">
+                <Border CornerRadius="11">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#3B82F6" Offset="0"/>
+                            <GradientStop Color="#7C3AED" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <Path Stroke="White" StrokeThickness="3.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      Data="M11,20 L11,11 L20,11  M28,11 L37,11 L37,20  M11,28 L11,37 L20,37  M28,37 L37,37 L37,28"/>
+                <Ellipse Width="8" Height="8" Fill="White"/>
+            </Grid>
+        </Viewbox>
+    </Grid>
+</Window>
