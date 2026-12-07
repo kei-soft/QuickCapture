@@ -6,3 +6,4 @@ dist/
 *.msi
 *.wixpdb
 settings.json
+promo/

@@ -38,7 +38,7 @@
     </Component>
 
     <Component Id="StartMenuLink" Directory="ProgramMenuFolder" Guid="*">
-      <Shortcut Id="StartMenuShortcut" Name="QuickCapture" Description="빠른 화면 캡처"
+      <Shortcut Id="StartMenuShortcut" Name="QuickCapture" Description="빠른 화면 캡쳐"
                 Target="[INSTALLFOLDER]QuickCapture.exe" WorkingDirectory="INSTALLFOLDER" Icon="app.ico" />
       <RegistryValue Root="HKCU" Key="Software\QuickCapture" Name="StartMenuLink" Type="integer" Value="1" KeyPath="yes" />
     </Component>

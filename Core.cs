@@ -51,7 +51,7 @@ static class Autostart
 }
 #endregion
 
-#region Win32 / DWM / 화면 캡처
+#region Win32 / DWM / 화면 캡쳐
 static class Native
 {
     delegate bool EnumProc(IntPtr h, IntPtr l);
@@ -92,13 +92,13 @@ static class Native
         NoAnim(w);
     }
 
-    /// <summary>창 열기/닫기 페이드 애니메이션 끄기 — 닫는 중인 반투명 창이 다음 캡처 화면에 찍히는 것을 막음</summary>
+    /// <summary>창 열기/닫기 페이드 애니메이션 끄기 — 닫는 중인 반투명 창이 다음 캡쳐 화면에 찍히는 것을 막음</summary>
     public static void NoAnim(Window w)
     {
         int on = 1; DwmSetWindowAttribute(new WindowInteropHelper(w).Handle, 3 /*DWMWA_TRANSITIONS_FORCEDISABLED*/, ref on, 4);
     }
 
-    /// <summary>제목이 없어도 툴팁/메뉴 창은 캡처 대상으로 인정</summary>
+    /// <summary>제목이 없어도 툴팁/메뉴 창은 캡쳐 대상으로 인정</summary>
     static bool IsPopup(IntPtr h)
     {
         var sb = new System.Text.StringBuilder(64); GetClassName(h, sb, 64);

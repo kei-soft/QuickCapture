@@ -49,7 +49,7 @@ public partial class PreviewWindow : Window
         foreach (var r in new[] { RectTool, LineTool, MosaicTool, BlurTool, SelectTool }) r.Checked += (_, _) => ToolChanged();
         toastTimer.Tick += (_, _) => { Toast.Visibility = Visibility.Collapsed; toastTimer.Stop(); };
 
-        try { Clipboard.SetImage(img); } catch { }   // 캡처 즉시 클립보드 복사 (다른 프로그램이 점유 중이면 무시)
+        try { Clipboard.SetImage(img); } catch { }   // 캡쳐 즉시 클립보드 복사 (다른 프로그램이 점유 중이면 무시)
     }
 
     protected override void OnDpiChanged(DpiScale o, DpiScale n) { base.OnDpiChanged(o, n); FixDpi(n); }
@@ -390,7 +390,7 @@ public partial class PreviewWindow : Window
     void Open_Click(object s, RoutedEventArgs e) => OpenSaved();
     void Copy_Click(object s, RoutedEventArgs e) => Copy();
     void Paint_Click(object s, RoutedEventArgs e) => OpenInPaint();
-    void NewCapture_Click(object s, RoutedEventArgs e) => FloatWindow.Instance?.RequestCapture();   // 캡처 시작 시 이 창은 자동으로 닫힘
+    void NewCapture_Click(object s, RoutedEventArgs e) => FloatWindow.Instance?.RequestCapture();   // 캡쳐 시작 시 이 창은 자동으로 닫힘
 
     void Window_PreviewKeyDown(object s, KeyEventArgs e)
     {

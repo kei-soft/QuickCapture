@@ -6,11 +6,11 @@
         AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" WindowStartupLocation="Manual"
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
-    <!-- 항상 위에 떠 있는 둥근 아이콘. 클릭=캡처, 드래그=이동, 우클릭=메뉴.
+    <!-- 항상 위에 떠 있는 둥근 아이콘. 클릭=캡쳐, 드래그=이동, 우클릭=메뉴.
          그림 파일을 줄여 쓰면 흐려지므로 벡터로 직접 그림 → 어떤 배율에서도 선명 -->
     <Grid>
         <Viewbox x:Name="Logo" Width="32" Height="32" Cursor="Hand" RenderTransformOrigin="0.5,0.5"
-                 ToolTip="클릭: 캡처  (PrtSc / Ctrl+Shift+X)"
+                 ToolTip="클릭: 캡쳐  (PrtSc / Ctrl+Shift+X)"
                  MouseEnter="Logo_MouseEnter" MouseLeave="Logo_MouseLeave">
             <Viewbox.Effect>
                 <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.5"/>

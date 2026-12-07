@@ -77,7 +77,7 @@ class OverlayWindow : Window
         if (!down) return;
         down = false; ReleaseMouseCapture();
         var r = new Rect(start, cur);
-        if (r.Width < 5 || r.Height < 5) r = hover;                      // 클릭만 했으면 창 캡처
+        if (r.Width < 5 || r.Height < 5) r = hover;                      // 클릭만 했으면 창 캡쳐
         r.Intersect(new Rect(0, 0, vw, vh));
         if (!r.IsEmpty && r.Width >= 1 && r.Height >= 1)
         {

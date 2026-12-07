@@ -41,7 +41,7 @@
 
                 <!-- 동작 버튼 -->
                 <StackPanel Orientation="Horizontal" Margin="0,3,8,3" VerticalAlignment="Center">
-                    <Button Content="＋  새 캡처" Margin="0,0,8,0" Click="NewCapture_Click" ToolTip="이 창을 닫고 새로 캡처 (PrtSc)"/>
+                    <Button Content="＋  새 캡쳐" Margin="0,0,8,0" Click="NewCapture_Click" ToolTip="이 창을 닫고 새로 캡쳐 (PrtSc)"/>
                     <Button Content="↶  되돌리기" Margin="0,0,8,0" Click="Undo_Click"/>
                     <Button Content="그림판" Margin="0,0,8,0" Click="Paint_Click" ToolTip="편집한 이미지를 그림판에서 열기"/>
                     <Button Content="복사   Ctrl+C" Margin="0,0,8,0" Click="Copy_Click"/>

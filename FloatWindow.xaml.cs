@@ -12,10 +12,10 @@ public partial class FloatWindow : Window
     readonly Settings cfg = Settings.Load();
     readonly ContextMenu menu;                   // 플로팅 아이콘 우클릭 / 트레이 우클릭 공용
     System.Windows.Forms.NotifyIcon? tray;
-    bool capturing;                              // 캡처 중 중복 실행 방지
+    bool capturing;                              // 캡쳐 중 중복 실행 방지
     const int HotkeyId = 1, WM_HOTKEY = 0x312;
 
-    /// <summary>편집창의 [새 캡처] 버튼 등 다른 창에서 캡처를 시작할 때 사용</summary>
+    /// <summary>편집창의 [새 캡쳐] 버튼 등 다른 창에서 캡쳐를 시작할 때 사용</summary>
     public static FloatWindow? Instance { get; private set; }
 
     public FloatWindow()
@@ -49,7 +49,7 @@ public partial class FloatWindow : Window
     ContextMenu BuildMenu()
     {
         var m = new ContextMenu();
-        m.Items.Add(Item("캡처 시작      PrtSc", RequestCapture));
+        m.Items.Add(Item("캡쳐 시작      PrtSc", RequestCapture));
         m.Items.Add(new Separator());
         m.Items.Add(Item("저장폴더 열기", OpenFolder));
         m.Items.Add(Item("저장폴더 변경...", ChangeFolder));
@@ -71,14 +71,14 @@ public partial class FloatWindow : Window
     }
     #endregion
 
-    #region 트레이 아이콘 (좌클릭=캡처, 우클릭=메뉴)
+    #region 트레이 아이콘 (좌클릭=캡쳐, 우클릭=메뉴)
     void BuildTray()
     {
         using var s = Application.GetResourceStream(new Uri("pack://application:,,,/app.ico")).Stream;
         tray = new System.Windows.Forms.NotifyIcon
         {
             Icon = new System.Drawing.Icon(s, System.Windows.Forms.SystemInformation.SmallIconSize),
-            Text = "QuickCapture — 클릭: 캡처",
+            Text = "QuickCapture — 클릭: 캡쳐",
             Visible = true
         };
         tray.MouseUp += (_, e) =>
@@ -130,14 +130,14 @@ public partial class FloatWindow : Window
     void Logo_MouseLeave(object s, MouseEventArgs e) => Zoom.ScaleX = Zoom.ScaleY = 1.0;
     #endregion
 
-    #region 캡처 시작
+    #region 캡쳐 시작
     void StartCapture()
     {
         if (capturing) return;
         capturing = true;
         try
         {
-            // 새 캡처를 시작하면 열려 있던 편집창은 모두 닫는다 (화면에 찍히지도 않게)
+            // 새 캡쳐를 시작하면 열려 있던 편집창은 모두 닫는다 (화면에 찍히지도 않게)
             var old = Application.Current.Windows.OfType<PreviewWindow>().ToList();
             foreach (var w in old) w.Close();
 
