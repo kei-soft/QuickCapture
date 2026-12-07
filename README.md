@@ -60,7 +60,7 @@ WPF (.NET 10) · 다크 테마 · Windows 10/11
 dotnet run
 
 # 단일 exe 로 게시 (런타임 포함)
-dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o dist
+dotnet publish QuickCapture.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist
 ```
 
 ### MSI 설치 파일 만들기
