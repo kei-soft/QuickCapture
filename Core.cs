@@ -14,6 +14,8 @@ class Settings
     public string Folder { get; set; } =
         System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "QuickCapture");
     public bool AutostartInit { get; set; }      // 첫 실행에서 "시작 시 자동 실행"을 기본으로 켰는지 (이후엔 사용자가 끈 것을 존중)
+    public bool AutoSave { get; set; } = true;   // 캡쳐하자마자 자동 저장 (기본 켜짐)
+    public int RetentionDays { get; set; } = 7;  // 자동 저장 파일 보관 일수. 0 이면 삭제하지 않고 계속 유지
     public double X { get; set; } = 100;
     public double Y { get; set; } = 100;
 
@@ -27,6 +29,49 @@ class Settings
     public void Save()
     {
         try { File.WriteAllText(File_, JsonSerializer.Serialize(this)); } catch { }
+    }
+}
+#endregion
+
+#region 자동 저장 / 오래된 파일 정리
+/// <summary>
+/// 캡쳐 직후 저장 폴더\자동저장\auto_날짜_시간.png 로 저장한다.
+/// 정리(Cleanup)는 이 폴더의 auto_*.png 만 지우므로, 직접 이름 붙여 저장한 파일은 절대 건드리지 않는다.
+/// </summary>
+static class AutoSaver
+{
+    const string Sub = "자동저장";
+
+    public static string? Save(BitmapSource img, Settings cfg)
+    {
+        try
+        {
+            var dir = System.IO.Path.Combine(cfg.Folder, Sub);
+            Directory.CreateDirectory(dir);
+            var path = System.IO.Path.Combine(dir, $"auto_{DateTime.Now:yyyyMMdd_HHmmss}.png");
+            for (int i = 1; File.Exists(path); i++)   // 같은 초에 여러 장 찍어도 덮어쓰지 않음
+                path = System.IO.Path.Combine(dir, $"auto_{DateTime.Now:yyyyMMdd_HHmmss}_{i}.png");
+            var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(img));
+            using (var fs = File.Create(path)) enc.Save(fs);
+            return path;
+        }
+        catch { return null; }   // 디스크 꽉 참/권한 문제여도 캡쳐 자체는 계속 동작
+    }
+
+    /// <summary>보관 기간(RetentionDays)이 지난 자동 저장 파일 삭제. 0 이면 아무것도 지우지 않음</summary>
+    public static void Cleanup(Settings cfg)
+    {
+        if (cfg.RetentionDays <= 0) return;
+        try
+        {
+            var dir = System.IO.Path.Combine(cfg.Folder, Sub);
+            if (!Directory.Exists(dir)) return;
+            var limit = DateTime.Now.AddDays(-cfg.RetentionDays);
+            foreach (var f in Directory.EnumerateFiles(dir, "auto_*.png"))
+                try { if (File.GetLastWriteTime(f) < limit) File.Delete(f); } catch { }
+        }
+        catch { }
     }
 }
 #endregion

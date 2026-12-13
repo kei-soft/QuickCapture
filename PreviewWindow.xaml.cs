@@ -50,6 +50,13 @@ public partial class PreviewWindow : Window
         toastTimer.Tick += (_, _) => { Toast.Visibility = Visibility.Collapsed; toastTimer.Stop(); };
 
         try { Clipboard.SetImage(img); } catch { }   // 캡쳐 즉시 클립보드 복사 (다른 프로그램이 점유 중이면 무시)
+
+        // 캡쳐 즉시 자동 저장 (설정에서 끌 수 있음). 저장 후 Ctrl+O 로 열면 이 파일이 선택된다
+        if (cfg.AutoSave && AutoSaver.Save(img, cfg) is { } auto)
+        {
+            savedPath = auto;
+            ShowToast("✓ 자동 저장됨 — " + System.IO.Path.GetFileName(auto) + "   (Ctrl+S 로 이름 지정 저장)");
+        }
     }
 
     protected override void OnDpiChanged(DpiScale o, DpiScale n) { base.OnDpiChanged(o, n); FixDpi(n); }

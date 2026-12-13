@@ -33,6 +33,12 @@ public partial class FloatWindow : Window
         ContextMenu = menu = BuildMenu();
         BuildTray();
 
+        // 오래된 자동 저장 파일 정리: 시작할 때 한 번 + 이후 1시간마다 (프로그램이 계속 떠 있으므로)
+        AutoSaver.Cleanup(cfg);
+        var cleanTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromHours(1) };
+        cleanTimer.Tick += (_, _) => AutoSaver.Cleanup(cfg);
+        cleanTimer.Start();
+
         SourceInitialized += (_, _) => { RegisterHotkeys(); Native.NoAnim(this); };
         Closed += (_, _) =>
         {
@@ -53,6 +59,24 @@ public partial class FloatWindow : Window
         m.Items.Add(new Separator());
         m.Items.Add(Item("저장폴더 열기", OpenFolder));
         m.Items.Add(Item("저장폴더 변경...", ChangeFolder));
+        m.Items.Add(new Separator());
+
+        // 캡쳐 즉시 자동 저장 + 자동 저장 파일 보관 기간 (직접 저장한 파일은 삭제되지 않음)
+        var save = new MenuItem { Header = "캡쳐 즉시 자동 저장", IsCheckable = true };
+        save.Click += (_, _) => { cfg.AutoSave = save.IsChecked; cfg.Save(); };
+        m.Items.Add(save);
+        var keeps = new List<(MenuItem mi, int days)>();
+        foreach (var (days, label) in new[] { (1, "1일 후 삭제"), (3, "3일 후 삭제"), (7, "7일 후 삭제"), (30, "30일 후 삭제"), (0, "삭제 안 함 (계속 유지)") })
+        {
+            var mi = new MenuItem { Header = "    자동 저장 " + label };
+            mi.Click += (_, _) => { cfg.RetentionDays = days; cfg.Save(); AutoSaver.Cleanup(cfg); };
+            keeps.Add((mi, days)); m.Items.Add(mi);
+        }
+        m.Opened += (_, _) =>
+        {
+            save.IsChecked = cfg.AutoSave;
+            foreach (var (mi, days) in keeps) mi.IsChecked = days == cfg.RetentionDays;
+        };
         m.Items.Add(new Separator());
 
         var auto = new MenuItem { Header = "Windows 시작 시 자동 실행", IsCheckable = true };
