@@ -69,3 +69,32 @@ class RecordBar : Window
         Native.Move(this, x, y);
     }
 }
+
+/// <summary>
+/// 녹화 영역 테두리: 영역 "바로 바깥" 4px 에 빨간 사각형을 계속 표시. 클릭은 통과하고 녹화에도 찍히지 않는다.
+/// </summary>
+class RecordFrame : Window
+{
+    const int Edge = 4;                          // 테두리 두께 (물리 픽셀)
+    readonly int x, y, w, h;                     // 테두리를 포함한 바깥 크기
+
+    public RecordFrame(Rect region)
+    {
+        x = (int)region.X - Edge; y = (int)region.Y - Edge; w = (int)region.Width + Edge * 2; h = (int)region.Height + Edge * 2;
+        WindowStyle = WindowStyle.None; ResizeMode = ResizeMode.NoResize; AllowsTransparency = true; Background = Brushes.Transparent;
+        Topmost = true; ShowInTaskbar = false; ShowActivated = false; WindowStartupLocation = WindowStartupLocation.Manual;
+        Left = x; Top = y; Width = 100; Height = 100;
+
+        // 물리 픽셀 크기의 캔버스를 Viewbox 로 창에 맞춰 늘림 → 모니터 배율과 무관하게 테두리가 정확히 4px
+        var border = new Border
+        {
+            Width = w, Height = h, BorderThickness = new Thickness(Edge), CornerRadius = new CornerRadius(2),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0xEF, 0x44, 0x44)), Background = Brushes.Transparent, IsHitTestVisible = false
+        };
+        Content = new Viewbox { Stretch = Stretch.Fill, Child = border };
+
+        SourceInitialized += (_, _) => { Native.Place(this, x, y, w, h); Native.ClickThrough(this); Native.HideFromCapture(this); Native.NoAnim(this); };
+    }
+
+    protected override void OnDpiChanged(DpiScale o, DpiScale n) { base.OnDpiChanged(o, n); Native.Place(this, x, y, w, h); }
+}

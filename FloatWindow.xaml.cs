@@ -15,6 +15,7 @@ public partial class FloatWindow : Window
     bool capturing;                              // 캡쳐 중 중복 실행 방지
     ScreenRecorder? recorder;                    // 녹화 중이면 값이 있음
     RecordBar? bar;
+    RecordFrame? recFrame;                       // 녹화 영역을 계속 보여주는 빨간 테두리
     string? lastRec;                             // 마지막으로 저장한 녹화 파일 (알림 클릭 시 폴더에서 선택)
     const int HotkeyId = 1, WM_HOTKEY = 0x312;
 
@@ -204,6 +205,7 @@ public partial class FloatWindow : Window
             Thread.Sleep(160);                       // 선택 화면이 완전히 사라진 뒤부터 녹화
             recorder = new ScreenRecorder((int)r.X, (int)r.Y, (int)r.Width, (int)r.Height);
             recorder.LimitReached += () => Dispatcher.BeginInvoke(() => StopRecord(false));   // 60초 / 용량 제한
+            recFrame = new RecordFrame(r); recFrame.Show();
             bar = new RecordBar(recorder, r);
             bar.StopClicked += () => StopRecord(false);
             bar.CancelClicked += () => StopRecord(true);
@@ -235,7 +237,7 @@ public partial class FloatWindow : Window
             }
         }
         catch (Exception ex) { MessageBox.Show("녹화 저장 실패: " + ex.Message, "QuickCapture"); }
-        finally { b?.Close(); bar = null; rec.Dispose(); Show(); }
+        finally { b?.Close(); bar = null; recFrame?.Close(); recFrame = null; rec.Dispose(); Show(); }
     }
 
     void OpenLastRec(object? s, EventArgs e)
