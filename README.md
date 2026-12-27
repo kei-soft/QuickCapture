@@ -24,6 +24,7 @@ WPF (.NET 10) · 다크 테마 · Windows 10/11
 | 한 번에 선택 | 드래그하면 영역, 클릭하면 마우스 아래 창이 캡쳐됨 |
 | 메뉴·툴팁 캡쳐 | 선택 화면을 띄우기 **전에** 먼저 화면을 찍어, 클릭하면 사라지는 메뉴/툴팁도 담김 |
 | 전역 단축키 | `PrtSc`, `Ctrl+Shift+X` (Alt 는 열린 메뉴를 닫아버려 사용하지 않음) |
+| GIF / MP4 녹화 | 아이콘(또는 트레이) 우클릭 → `GIF / MP4 녹화` → 영역 선택 → 녹화 시작. `■ 정지` 버튼이나 `PrtSc` 로 멈추면 `저장폴더\녹화\rec_날짜_시간.gif/.mp4` 두 파일이 만들어짐. 최대 60초, 마우스 커서 포함, 조작 막대는 녹화에 찍히지 않음. 외부 프로그램 불필요 |
 | 간단 편집 | 사각형, 선, 모자이크, 블러 / 색·굵기 지정 / 도형 선택·이동·삭제 / 되돌리기 |
 | 자동 저장 | 캡쳐하자마자 `저장폴더\자동저장\auto_날짜_시간.png` 로 저장 (기본 켜짐). 오래된 자동 저장 파일은 1·3·7(기본)·30일 뒤 삭제하거나 계속 유지하도록 선택. 직접 이름 붙여 저장한 파일은 삭제되지 않음 |
 | 저장·복사 | `Ctrl+S` 이름 입력 후 PNG 저장, `Ctrl+C` 클립보드 복사, `Ctrl+O` 저장 폴더 열기 |
@@ -54,7 +55,7 @@ WPF (.NET 10) · 다크 테마 · Windows 10/11
 
 ## 빌드
 
-필요한 것: Windows, [.NET 10 SDK](https://dotnet.microsoft.com/download)
+필요한 것: Windows 10 2004 이상, [.NET 10 SDK](https://dotnet.microsoft.com/download)
 
 ```powershell
 # 실행
@@ -77,6 +78,8 @@ wix build Product.wxs -o ..\QuickCapture.msi
 ## 구조
 
 ```
+Recorder.cs             GIF/MP4 녹화·인코딩 (Windows 내장 H.264 인코더)
+RecordBar.cs            녹화 중 조작 막대 (정지/취소)
 Core.cs                 설정(settings.json), 자동 실행(레지스트리), Win32/DWM/화면 캡쳐
 FloatWindow.xaml(.cs)   떠 있는 아이콘, 메뉴, 트레이, 전역 단축키
 OverlayWindow.cs        영역/창 선택 오버레이

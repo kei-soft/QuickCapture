@@ -13,6 +13,9 @@ public partial class FloatWindow : Window
     readonly ContextMenu menu;                   // 플로팅 아이콘 우클릭 / 트레이 우클릭 공용
     System.Windows.Forms.NotifyIcon? tray;
     bool capturing;                              // 캡쳐 중 중복 실행 방지
+    ScreenRecorder? recorder;                    // 녹화 중이면 값이 있음
+    RecordBar? bar;
+    string? lastRec;                             // 마지막으로 저장한 녹화 파일 (알림 클릭 시 폴더에서 선택)
     const int HotkeyId = 1, WM_HOTKEY = 0x312;
 
     /// <summary>편집창의 [새 캡쳐] 버튼 등 다른 창에서 캡쳐를 시작할 때 사용</summary>
@@ -56,6 +59,7 @@ public partial class FloatWindow : Window
     {
         var m = new ContextMenu();
         m.Items.Add(Item("캡쳐 시작      PrtSc", RequestCapture));
+        m.Items.Add(Item("GIF / MP4 녹화", () => Dispatcher.BeginInvoke(StartRecord)));
         m.Items.Add(new Separator());
         m.Items.Add(Item("저장폴더 열기", OpenFolder));
         m.Items.Add(Item("저장폴더 변경...", ChangeFolder));
@@ -157,6 +161,7 @@ public partial class FloatWindow : Window
     #region 캡쳐 시작
     void StartCapture()
     {
+        if (recorder != null) { StopRecord(false); return; }   // 녹화 중에는 같은 단축키가 "정지"
         if (capturing) return;
         capturing = true;
         try
@@ -177,6 +182,65 @@ public partial class FloatWindow : Window
             if (ov.Result is { } img) new PreviewWindow(img, cfg).Show();
         }
         finally { capturing = false; }
+    }
+    #endregion
+
+    #region GIF / MP4 녹화
+    /// <summary>영역을 고르고 녹화를 시작한다. 정지는 [■ 정지] 버튼 또는 PrtSc / Ctrl+Shift+X</summary>
+    void StartRecord()
+    {
+        if (recorder != null) { StopRecord(false); return; }
+        if (capturing) return;
+        capturing = true;
+        try
+        {
+            foreach (var w in Application.Current.Windows.OfType<PreviewWindow>().ToList()) w.Close();
+            var (x, y, w2, h) = Native.VirtualScreen();
+            Hide(); Thread.Sleep(160);
+            var ov = new OverlayWindow(Native.Grab(x, y, w2, h), x, y, w2, h, Native.VisibleWindows());
+            ov.ShowDialog();
+            if (ov.Region is not { } r) { Show(); return; }
+
+            Thread.Sleep(160);                       // 선택 화면이 완전히 사라진 뒤부터 녹화
+            recorder = new ScreenRecorder((int)r.X, (int)r.Y, (int)r.Width, (int)r.Height);
+            recorder.LimitReached += () => Dispatcher.BeginInvoke(() => StopRecord(false));   // 60초 / 용량 제한
+            bar = new RecordBar(recorder, r);
+            bar.StopClicked += () => StopRecord(false);
+            bar.CancelClicked += () => StopRecord(true);
+            bar.Show();
+            recorder.Start();
+        }
+        finally { capturing = false; }
+    }
+
+    /// <summary>녹화를 멈추고 GIF + MP4 로 저장. cancel 이면 저장하지 않고 버림</summary>
+    async void StopRecord(bool cancel)
+    {
+        var rec = recorder; var b = bar;
+        if (rec == null) return;
+        recorder = null;                              // 중복 호출 방지
+        rec.Stop();
+        try
+        {
+            if (cancel) return;
+            b?.SetBusy("GIF / MP4 변환 중...");
+            var dir = System.IO.Path.Combine(cfg.Folder, "녹화");
+            var name = System.IO.Path.Combine(dir, $"rec_{DateTime.Now:yyyyMMdd_HHmmss}");
+            await Task.Run(() => rec.EncodeAsync(name));
+            lastRec = name + ".mp4";
+            if (tray != null)
+            {
+                tray.BalloonTipClicked -= OpenLastRec; tray.BalloonTipClicked += OpenLastRec;
+                tray.ShowBalloonTip(4000, "QuickCapture", "녹화 저장됨 (GIF + MP4) — 클릭하면 폴더가 열립니다", System.Windows.Forms.ToolTipIcon.Info);
+            }
+        }
+        catch (Exception ex) { MessageBox.Show("녹화 저장 실패: " + ex.Message, "QuickCapture"); }
+        finally { b?.Close(); bar = null; rec.Dispose(); Show(); }
+    }
+
+    void OpenLastRec(object? s, EventArgs e)
+    {
+        if (lastRec != null && File.Exists(lastRec)) System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{lastRec}\"");
     }
     #endregion
 

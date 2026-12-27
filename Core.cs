@@ -108,6 +108,7 @@ static class Native
     [DllImport("user32")] static extern int GetSystemMetrics(int i);
     [DllImport("user32")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32")] static extern short GetAsyncKeyState(int vk);
+    [DllImport("user32")] static extern bool SetWindowDisplayAffinity(IntPtr h, uint a);
     [DllImport("user32")] static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32")] public static extern bool RegisterHotKey(IntPtr h, int id, uint mod, uint vk);
     [DllImport("user32")] public static extern bool UnregisterHotKey(IntPtr h, int id);
@@ -123,6 +124,14 @@ static class Native
     /// <summary>창을 물리 픽셀 좌표로 정확히 배치하고 최상위로 올림 (DPI 계산 우회)</summary>
     public static void Place(Window w, int x, int y, int cw, int ch) =>
         SetWindowPos(new WindowInteropHelper(w).Handle, (IntPtr)(-1), x, y, cw, ch, 0);
+
+    /// <summary>이 창을 화면 캡쳐/녹화에 찍히지 않게 함 (녹화 중 조작 막대용). Windows 10 2004 이상</summary>
+    public static void HideFromCapture(Window w) =>
+        SetWindowDisplayAffinity(new WindowInteropHelper(w).Handle, 0x11 /*WDA_EXCLUDEFROMCAPTURE*/);
+
+    /// <summary>창을 물리 픽셀 좌표로 이동 (크기·활성화 그대로, 최상위 유지)</summary>
+    public static void Move(Window w, int x, int y) =>
+        SetWindowPos(new WindowInteropHelper(w).Handle, (IntPtr)(-1), x, y, 0, 0, 0x0001 | 0x0010);
 
     /// <summary>Esc 가 지금 눌려 있는지 (창에 포커스가 없어도 감지)</summary>
     public static bool EscDown() => (GetAsyncKeyState(0x1B) & 0x8000) != 0;

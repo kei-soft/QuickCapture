@@ -23,6 +23,7 @@ class OverlayWindow : Window
     readonly TextBlock tagText = new() { Foreground = Brushes.White, FontSize = 13, FontFamily = new FontFamily("Segoe UI") };
     Point start, cur; bool down; Rect hover;
     public BitmapSource? Result;
+    public Rect? Region;                         // 선택한 영역 (화면 물리 픽셀 좌표) — 녹화에서 사용
     #endregion
 
     public OverlayWindow(BitmapSource shot, int x, int y, int w, int h, List<Rect> windows)
@@ -40,7 +41,7 @@ class OverlayWindow : Window
         tag.Child = tagText; cv.Children.Add(tag);
         Content = new Viewbox { Stretch = Stretch.Fill, Child = cv };
 
-        SourceInitialized += (_, _) => Native.Place(this, vx, vy, vw, vh);
+        SourceInitialized += (_, _) => { Native.Place(this, vx, vy, vw, vh); Native.NoAnim(this); };
         Loaded += (_, _) => { Native.Foreground(this); Activate(); Focus(); Refresh(); };
 
         // 단축키로 시작하면 창이 포커스를 못 받는 경우가 있어서, Esc 는 키 상태를 직접 감시해 어떤 경우에도 취소되게 함
@@ -83,6 +84,7 @@ class OverlayWindow : Window
         {
             var c = new CroppedBitmap(shot, new Int32Rect((int)r.X, (int)r.Y, (int)r.Width, (int)r.Height));
             c.Freeze(); Result = c;
+            Region = new Rect(r.X + vx, r.Y + vy, r.Width, r.Height);
         }
         Close();
     }
